@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Rooms — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🚪 Rooms</h1>
+    <p>Click a room card to view its schedule.</p>
+  </div>
+  {% if session['role'] == 'admin' %}
+    <a href="{{ url_for('create_room') }}" class="btn btn-primary">+ Add Room</a>
+  {% endif %}
+</div>
+
+{% if rooms %}
+  
+  <div class="rooms-grid">
+    {% for room in rooms %}
+      <div class="room-card" style="position:relative;">
+
+        
+        <a href="{{ url_for('room_schedule', room_id=room['id']) }}"
+           style="position:absolute; inset:0; z-index:1;"></a>
+
+        <div style="font-size:2rem;">
+          {% if room['room_type']|lower == 'laboratory' %}🔬
+          {% elif room['room_type']|lower == 'library' %}📚
+          {% elif room['room_type']|lower == 'gym' %}🏋️
+          {% elif room['room_type']|lower == 'auditorium' %}🎭
+          {% else %}🏫{% endif %}
+        </div>
+
+        <div class="room-name">{{ room['room_name'] }}</div>
+        <div class="room-type">{{ room['room_type'] }}</div>
+
+        <span class="status-badge {{ 'available' if room['availability_status'] == 'Available' else 'unavailable' }}">
+          {{ room['availability_status'] }}
+        </span>
+
+        
+        {% if session['role'] == 'admin' %}
+          <div style="display:flex; gap:0.4rem; margin-top:0.5rem; position:relative; z-index:2;">
+            <a href="{{ url_for('edit_room', room_id=room['id']) }}" class="btn btn-warning btn-sm">Edit</a>
+            <form method="POST" action="{{ url_for('delete_room', room_id=room['id']) }}">
+              {% set msg = "Delete room " ~ room['room_name'] ~ "?" %}
+              <button class="btn btn-danger btn-sm"
+                      onclick="return confirmAction('{{ msg }}')">Delete</button>
+            </form>
+          </div>
+        {% endif %}
+
+      </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🚪</div>
+    <h3>No rooms found</h3>
+    <p>
+      {% if session['role'] == 'admin' %}
+        Click <strong>+ Add Room</strong> to create the first room.
+      {% else %}
+        No rooms have been added yet. Please contact an administrator.
+      {% endif %}
+    </p>
+  </div>
+{% endif %}
+
+{% endblock %}

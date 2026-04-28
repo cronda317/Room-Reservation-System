@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Schedule: {{ room['room_name'] }} — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>📅 {{ room['room_name'] }} Schedule</h1>
+    <p>{{ room['room_type'] }} &nbsp;|&nbsp;
+      <span class="status-badge {{ 'available' if room['availability_status'] == 'Available' else 'unavailable' }}">
+        {{ room['availability_status'] }}
+      </span>
+    </p>
+  </div>
+  <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+    {% if session['role'] in ['student', 'teacher'] %}
+      <a href="{{ url_for('create') }}" class="btn btn-primary">Reserve This Room</a>
+    {% endif %}
+    <a href="{{ url_for('rooms') }}" class="btn btn-gray">← Back to Rooms</a>
+  </div>
+</div>
+
+{% if schedules %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Reserved By</th>
+          <th>Purpose</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in schedules %}
+          <tr>
+            <td>{{ s['reservation_date'] }}</td>
+            <td>{{ s['start_time'] }}</td>
+            <td>{{ s['end_time'] }}</td>
+            <td>{{ s['username'] }}</td>
+            <td>{{ s['purpose'] or '—' }}</td>
+            <td>
+              <span class="status-badge {{ s['status'] }}">
+                {{ s['status'] | title }}
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <h3>No reservations for this room</h3>
+    <p>This room has no scheduled reservations yet.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

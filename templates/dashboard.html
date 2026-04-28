@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>👋 Welcome, {{ session['username'] | title }}!</h1>
+    <p>You are logged in as <strong>{{ session['role'] | title }}</strong>.</p>
+  </div>
+  {% if session['role'] in ['student', 'teacher'] %}
+    <a href="{{ url_for('create') }}" class="btn btn-primary">+ New Reservation</a>
+  {% endif %}
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <span class="stat-label">Total Rooms</span>
+    <span class="stat-value">{{ total_rooms }}</span>
+  </div>
+  <div class="stat-card pink">
+    <span class="stat-label">Total Users</span>
+    <span class="stat-value">{{ total_users }}</span>
+  </div>
+  <div class="stat-card green">
+    <span class="stat-label">All Reservations</span>
+    <span class="stat-value">{{ total_reservations }}</span>
+  </div>
+  <div class="stat-card yellow">
+    <span class="stat-label">Pending Approvals</span>
+    <span class="stat-value">{{ pending_reservations }}</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>📋 Recent Reservations</h2>
+    <a href="{{ url_for('reservations') }}" class="btn btn-gray btn-sm">View All</a>
+  </div>
+
+  {% if recent_reservations %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            {% if session['role'] in ['admin', 'moderator'] %}
+              <th>User</th>
+            {% endif %}
+            <th>Room</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Purpose</th>
+            <th>Status</th>
+            {% if session['role'] in ['admin', 'moderator'] %}
+              <th>Actions</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for res in recent_reservations %}
+            <tr>
+              {% if session['role'] in ['admin', 'moderator'] %}
+                <td>{{ res['username'] }}</td>
+              {% endif %}
+              <td><strong>{{ res['room_name'] }}</strong></td>
+              <td>{{ res['reservation_date'] }}</td>
+              <td>{{ res['start_time'] }} – {{ res['end_time'] }}</td>
+              <td>{{ res['purpose'] or '—' }}</td>
+              <td>
+                <span class="status-badge {{ res['status'] }}">
+                  {{ res['status'] | title }}
+                </span>
+              </td>
+              {% if session['role'] in ['admin', 'moderator'] %}
+                <td>
+                  {% if res['status'] == 'pending' %}
+                    <form method="POST" action="{{ url_for('approve_reservation', res_id=res['id']) }}" style="display:inline;">
+                      <button class="btn btn-success btn-sm"
+                              onclick="return confirmStatus('approve')">✔ Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('reject_reservation', res_id=res['id']) }}" style="display:inline;">
+                      <button class="btn btn-danger btn-sm"
+                              onclick="return confirmStatus('reject')">✘ Reject</button>
+                    </form>
+                  {% else %}
+                    <span style="color:var(--gray); font-size:0.85rem;">—</span>
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📭</div>
+      <h3>No reservations yet</h3>
+      <p>Reservations will appear here once they are created.</p>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

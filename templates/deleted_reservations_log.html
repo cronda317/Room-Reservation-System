@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Deleted Reservations Log — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>📁 Deleted Reservations Log</h1>
+    <p>Reservations that were removed when accounts were deleted.</p>
+  </div>
+</div>
+
+{% if logs %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>User ID</th>
+          <th>Room ID</th>
+          <th>Date</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Deleted At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td>{{ log['id'] }}</td>
+            <td>{{ log['user_id'] or '—' }}</td>
+            <td>{{ log['room_id'] or '—' }}</td>
+            <td>{{ log['reservation_date'] or '—' }}</td>
+            <td>{{ log['start_time'] or '—' }}</td>
+            <td>{{ log['end_time'] or '—' }}</td>
+            <td>{{ log['deleted_at'] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📁</div>
+    <h3>No deleted reservations on record</h3>
+    <p>Reservations removed via account deletion will appear here.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

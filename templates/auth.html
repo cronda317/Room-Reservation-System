@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    {% if page == 'login' %}Login
+    {% elif page == 'signup' %}Sign Up
+    {% else %}Admin Setup
+    {% endif %} — Room Reservation System
+  </title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+
+    {% if page == 'login' %}
+      <div class="logo">
+        <div style="font-size:3rem; margin-bottom:0.5rem;">🏫</div>
+        <h1>Room Reservation</h1>
+        <p>Sign in to your account</p>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+          <div class="flash {{ category }}" style="margin-bottom:1rem;">{{ message }}</div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">Sign In</button>
+      </form>
+      <div style="margin-top:1.5rem; text-align:center; font-size:0.9rem; color:var(--muted);">
+        Don't have an account? <a href="{{ url_for('signup') }}" style="color:var(--primary);font-weight:600;">Sign up</a>
+      </div>
+      <div style="margin-top:0.5rem; text-align:center; font-size:0.85rem; color:var(--muted);">
+        First time setup? <a href="{{ url_for('register_admin') }}" style="color:var(--danger-text);font-weight:600;">Create Admin Account</a>
+      </div>
+
+    {% elif page == 'signup' %}
+      <div class="logo">
+        <div style="font-size:3rem; margin-bottom:0.5rem;">📝</div>
+        <h1>Create Account</h1>
+        <p>Students and teachers can register here</p>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+          <div class="flash {{ category }}" style="margin-bottom:1rem;">{{ message }}</div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+      <form method="POST" action="{{ url_for('signup') }}">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Choose a unique username" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Create a strong password" required />
+        </div>
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" name="role" required>
+            <option value="" disabled selected>Select your role</option>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">Create Account</button>
+      </form>
+      <div style="margin-top:1.5rem; text-align:center; font-size:0.9rem; color:var(--muted);">
+        Already have an account? <a href="{{ url_for('login') }}" style="color:var(--primary);font-weight:600;">Sign in</a>
+      </div>
+      <div style="margin-top:0.75rem; padding:0.75rem; background:var(--warning); border-radius:var(--radius-sm); font-size:0.85rem; color:var(--warning-text);">
+        ⚠️ <strong>Note:</strong> Admin and Moderator accounts can only be created by the system administrator.
+      </div>
+
+    {% elif page == 'register_admin' %}
+      <div class="logo">
+        <div style="font-size:3rem; margin-bottom:0.5rem;">🔐</div>
+        <h1>Admin Setup</h1>
+        <p>Create the one-and-only admin account</p>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+          <div class="flash {{ category }}" style="margin-bottom:1rem;">{{ message }}</div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+      <div style="background:var(--danger); border-radius:var(--radius-sm); padding:0.75rem 1rem; font-size:0.85rem; margin-bottom:1.25rem; color:var(--danger-text);">
+        ⚠️ This page is only available if no admin account exists yet. Only <strong>one</strong> admin is allowed.
+      </div>
+      <form method="POST" action="{{ url_for('register_admin') }}">
+        <div class="form-group">
+          <label for="username">Admin Username</label>
+          <input type="text" id="username" name="username" placeholder="e.g. admin" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="password">Admin Password</label>
+          <input type="password" id="password" name="password" placeholder="Create a strong password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Admin Account</button>
+      </form>
+      <div style="margin-top:1.5rem; text-align:center; font-size:0.9rem; color:var(--muted);">
+        <a href="{{ url_for('login') }}" style="color:var(--primary);font-weight:600;">← Back to Login</a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

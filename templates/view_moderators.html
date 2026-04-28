@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Moderators — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div><h1>🛡️ Moderators</h1><p>All moderator accounts created by admin.</p></div>
+  <a href="{{ url_for('create_moderator') }}" class="btn btn-primary">+ Add Moderator</a>
+</div>
+
+{% if moderators %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Created By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mod in moderators %}
+          <tr>
+            <td>{{ mod['id'] }}</td>
+            <td><strong>{{ mod['username'] }}</strong></td>
+            <td><span class="status-badge approved">Moderator</span></td>
+            <td>Admin</td>
+            <td>
+              <form method="POST" action="{{ url_for('delete_moderator', mod_id=mod['id']) }}" style="display:inline;">
+                {% set msg = "Delete moderator " ~ mod['username'] ~ "?" %}
+                <button class="btn btn-danger btn-sm"
+                        onclick="return confirmAction('{{ msg }}')">
+                  Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🛡️</div>
+    <h3>No moderators yet</h3>
+    <p>Click <strong>+ Add Moderator</strong> to create one.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

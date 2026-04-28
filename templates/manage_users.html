@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div><h1>👥 All Users</h1><p>Every registered account in the system.</p></div>
+</div>
+
+{% if users %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Created By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user['id'] }}</td>
+            <td><strong>{{ user['username'] }}</strong></td>
+            <td>
+              <span class="status-badge
+                {% if user['role'] == 'admin' %}pending
+                {% elif user['role'] == 'moderator' %}approved
+                {% else %}available{% endif %}">
+                {{ user['role'] | title }}
+              </span>
+            </td>
+            <td>{{ 'Admin' if user['created_by_admin'] else 'Self' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">👥</div>
+    <h3>No users found</h3>
+  </div>
+{% endif %}
+
+{% endblock %}

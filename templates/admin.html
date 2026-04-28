@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if page == 'manage_users' %}All Users
+  {% elif page == 'view_moderators' %}Moderators
+  {% elif page == 'deleted_accounts_log' %}Deleted Accounts Log
+  {% elif page == 'deleted_reservations_log' %}Deleted Reservations Log
+  {% endif %} — Room Reservation System
+{% endblock %}
+
+{% block content %}
+
+{% if page == 'manage_users' %}
+  <div class="page-header">
+    <div><h1>👥 All Users</h1><p>Every registered account in the system.</p></div>
+  </div>
+  {% if users %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Username</th><th>Role</th><th>Created By</th></tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td>{{ user['id'] }}</td>
+              <td><strong>{{ user['username'] }}</strong></td>
+              <td>
+                <span class="status-badge {% if user['role'] == 'admin' %}pending{% elif user['role'] == 'moderator' %}approved{% else %}available{% endif %}">
+                  {{ user['role'] | title }}
+                </span>
+              </td>
+              <td>{{ 'Admin' if user['created_by_admin'] else 'Self' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><div class="icon">👥</div><h3>No users found</h3></div>
+  {% endif %}
+
+{% elif page == 'view_moderators' %}
+  <div class="page-header">
+    <div><h1>🛡️ Moderators</h1><p>All moderator accounts created by admin.</p></div>
+    <a href="{{ url_for('create_moderator') }}" class="btn btn-primary">+ Add Moderator</a>
+  </div>
+  {% if moderators %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Username</th><th>Role</th><th>Created By</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for mod in moderators %}
+            <tr>
+              <td>{{ mod['id'] }}</td>
+              <td><strong>{{ mod['username'] }}</strong></td>
+              <td><span class="status-badge approved">Moderator</span></td>
+              <td>Admin</td>
+              <td>
+                <form method="POST" action="{{ url_for('delete_moderator', mod_id=mod['id']) }}" style="display:inline;">
+                  {% set msg = "Delete moderator " ~ mod['username'] ~ "?" %}
+                  <button class="btn btn-danger btn-sm" onclick="return confirmAction('{{ msg }}')">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">🛡️</div>
+      <h3>No moderators yet</h3>
+      <p>Click <strong>+ Add Moderator</strong> to create one.</p>
+    </div>
+  {% endif %}
+
+{% elif page == 'deleted_accounts_log' %}
+  <div class="page-header">
+    <div><h1>🗑️ Deleted Accounts Log</h1><p>History of all deleted student/teacher accounts.</p></div>
+  </div>
+  {% if logs %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Username</th><th>Role</th><th>Deleted At</th></tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td>{{ log['id'] }}</td>
+              <td><strong>{{ log['username'] }}</strong></td>
+              <td>{{ log['role'] | title }}</td>
+              <td>{{ log['deleted_at'] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📂</div>
+      <h3>No deleted accounts on record</h3>
+      <p>Accounts deleted by users will appear here.</p>
+    </div>
+  {% endif %}
+
+{% elif page == 'deleted_reservations_log' %}
+  <div class="page-header">
+    <div><h1>📁 Deleted Reservations Log</h1><p>Reservations removed when accounts were deleted.</p></div>
+  </div>
+  {% if logs %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>#</th><th>User ID</th><th>Room ID</th><th>Date</th><th>Start Time</th><th>End Time</th><th>Deleted At</th></tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td>{{ log['id'] }}</td>
+              <td>{{ log['user_id'] or '—' }}</td>
+              <td>{{ log['room_id'] or '—' }}</td>
+              <td>{{ log['reservation_date'] or '—' }}</td>
+              <td>{{ log['start_time'] or '—' }}</td>
+              <td>{{ log['end_time'] or '—' }}</td>
+              <td>{{ log['deleted_at'] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📁</div>
+      <h3>No deleted reservations on record</h3>
+      <p>Reservations removed via account deletion will appear here.</p>
+    </div>
+  {% endif %}
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}New Reservation — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>📝 New Reservation</h1>
+    <p>Fill in the details to reserve a room.</p>
+  </div>
+  <a href="{{ url_for('reservations') }}" class="btn btn-gray">← Back</a>
+</div>
+
+<div class="form-card">
+  <form method="POST" action="{{ url_for('create') }}">
+
+    <div class="form-group">
+      <label for="room_id">Select Room</label>
+      <select id="room_id" name="room_id" required>
+        <option value="" disabled selected>Choose an available room</option>
+        {% for room in rooms %}
+          <option value="{{ room['id'] }}">{{ room['room_name'] }} — {{ room['room_type'] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="reservation_date">Date</label>
+      <input type="date" id="reservation_date" name="reservation_date" required />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="start_time">Start Time</label>
+        <input type="time" id="start_time" name="start_time" required />
+      </div>
+      <div class="form-group">
+        <label for="end_time">End Time</label>
+        <input type="time" id="end_time" name="end_time" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="purpose">Purpose / Description</label>
+      <textarea id="purpose" name="purpose" rows="3"
+                placeholder="e.g. Group study session, Science experiment, Rehearsal..."></textarea>
+    </div>
+
+    <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+      <button type="submit" class="btn btn-primary">Submit Request</button>
+      <a href="{{ url_for('reservations') }}" class="btn btn-gray">Cancel</a>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}

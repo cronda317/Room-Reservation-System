@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Room Reservation System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    
+    <div class="logo">
+      <div style="font-size:3rem; margin-bottom:0.5rem;">🏫</div>
+      <h1>Room Reservation</h1>
+      <p>Sign in to your account</p>
+    </div>
+
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}" style="margin-bottom:1rem;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username"
+               placeholder="Enter your username" required autofocus />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.5rem;">
+        Sign In
+      </button>
+    </form>
+
+    
+    <div style="margin-top:1.5rem; text-align:center; font-size:0.9rem; color: var(--gray);">
+      Don't have an account?
+      <a href="{{ url_for('signup') }}" style="color: #5199b5; font-weight:600;">Sign up</a>
+    </div>
+
+    <div style="margin-top:0.5rem; text-align:center; font-size:0.85rem; color: var(--gray);">
+      First time setup?
+      <a href="{{ url_for('register_admin') }}" style="color: #c05; font-weight:600;">Create Admin Account</a>
+    </div>
+
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

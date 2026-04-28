@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Room Reservation System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  
+  <header class="app-header">
+    <div class="brand">
+      🏫 Room Reservation System
+      <span>| {{ session.get('username', '') | title }}</span>
+    </div>
+    <div class="header-right">
+      
+      {% if session.get('role') in ['admin', 'moderator'] %}
+        <a href="{{ url_for('notifications') }}" class="notif-badge btn btn-gray btn-sm">
+          🔔 Notifications
+          {% if notif_count > 0 %}
+            <span class="badge">{{ notif_count }}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+    </div>
+  </header>
+
+  
+  <aside class="app-sidebar">
+    <nav class="sidebar-nav">
+
+      <span class="nav-section">Main</span>
+      <a href="{{ url_for('dashboard') }}"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('rooms') }}"><span class="icon">🚪</span> Rooms</a>
+
+      {% if session.get('role') in ['student', 'teacher'] %}
+        <span class="nav-section">My Actions</span>
+        <a href="{{ url_for('create') }}"><span class="icon">📝</span> Make Reservation</a>
+        <a href="{{ url_for('reservations') }}"><span class="icon">📋</span> My Reservations</a>
+      {% endif %}
+
+      {% if session.get('role') in ['admin', 'moderator'] %}
+        <span class="nav-section">Reservations</span>
+        <a href="{{ url_for('reservations') }}"><span class="icon">📋</span> All Reservations</a>
+      {% endif %}
+
+      {% if session.get('role') == 'admin' %}
+        <span class="nav-section">Room Mgmt</span>
+        <a href="{{ url_for('create_room') }}"><span class="icon">➕</span> Add Room</a>
+
+        <span class="nav-section">User Mgmt</span>
+        <a href="{{ url_for('manage_users') }}"><span class="icon">👥</span> All Users</a>
+        <a href="{{ url_for('view_moderators') }}"><span class="icon">🛡️</span> Moderators</a>
+        <a href="{{ url_for('create_moderator') }}"><span class="icon">➕</span> Add Moderator</a>
+
+        <span class="nav-section">Logs</span>
+        <a href="{{ url_for('deleted_accounts_log') }}"><span class="icon">🗑️</span> Deleted Accounts</a>
+        <a href="{{ url_for('deleted_reservations_log') }}"><span class="icon">📁</span> Deleted Reservations</a>
+      {% endif %}
+
+      {% if session.get('role') in ['student', 'teacher'] %}
+        <span class="nav-section">Account</span>
+        <a href="#" onclick="document.getElementById('delete-account-form').submit(); return confirmDeleteAccount();"
+           style="color: #ff7b7b;">
+          <span class="icon">❌</span> Delete Account
+        </a>
+        
+        <form id="delete-account-form" method="POST" action="{{ url_for('delete_account') }}" style="display:none;"></form>
+      {% endif %}
+
+    </nav>
+  </aside>
+
+  
+  <main class="app-main">
+
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  
+  <footer class="app-footer">
+    <nav class="footer-links">
+      <a href="#">Contact Us</a>
+      <span class="pipe"></span>
+      <a href="#">Privacy Policy</a>
+      <span class="pipe"></span>
+      <a href="#">Terms of Service</a>
+    </nav>
+  </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🔔 Notifications</h1>
+    <p>System alerts and account activity notifications.</p>
+  </div>
+</div>
+
+{% if notifications %}
+  <div class="card" style="padding:0;">
+    {% for notif in notifications %}
+      <div class="notif-item {{ 'unread' if not notif['is_read'] else '' }}">
+        <div style="font-size:1.3rem; margin-top:0.15rem;">
+          {{ '🔴' if not notif['is_read'] else '✅' }}
+        </div>
+        <div class="notif-msg">
+          {{ notif['message'] }}
+          <div style="font-size:0.78rem; color:var(--gray); margin-top:0.2rem;">
+            {{ notif['created_at'] }}
+          </div>
+        </div>
+        <div class="notif-actions">
+          {% if not notif['is_read'] %}
+            <form method="POST" action="{{ url_for('mark_notification_read', notif_id=notif['id']) }}">
+              <button class="btn btn-success btn-sm">Mark Read</button>
+            </form>
+          {% endif %}
+          <form method="POST" action="{{ url_for('delete_notification', notif_id=notif['id']) }}">
+            <button class="btn btn-danger btn-sm"
+                    onclick="return confirmAction('Delete this notification?')">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🔔</div>
+    <h3>No notifications</h3>
+    <p>You're all caught up! Notifications appear here when users delete accounts.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

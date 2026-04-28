@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Add Room — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div><h1>➕ Add New Room</h1><p>Add a room to the reservation system.</p></div>
+  <a href="{{ url_for('rooms') }}" class="btn btn-gray">← Back to Rooms</a>
+</div>
+
+<div class="form-card">
+  <form method="POST" action="{{ url_for('create_room') }}">
+    <div class="form-group">
+      <label for="room_name">Room Name</label>
+      <input type="text" id="room_name" name="room_name" required
+             placeholder="e.g. Room 101, Science Lab A" autofocus />
+    </div>
+    <div class="form-group">
+      <label for="room_type">Room Type</label>
+      <select id="room_type" name="room_type" required>
+        <option value="" disabled selected>Select type</option>
+        <option value="Classroom">Classroom</option>
+        <option value="Laboratory">Laboratory</option>
+        <option value="Library">Library</option>
+        <option value="Gymnasium">Gymnasium</option>
+        <option value="Auditorium">Auditorium</option>
+        <option value="Conference Room">Conference Room</option>
+        <option value="Computer Lab">Computer Lab</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+      <button type="submit" class="btn btn-primary">Create Room</button>
+      <a href="{{ url_for('rooms') }}" class="btn btn-gray">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

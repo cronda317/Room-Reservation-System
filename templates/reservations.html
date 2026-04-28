@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Reservations — Room Reservation System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>📋 Reservations</h1>
+    <p>
+      {% if session['role'] in ['admin', 'moderator'] %}
+        All reservation requests — approve or reject pending requests.
+      {% else %}
+        Your personal reservation history.
+      {% endif %}
+    </p>
+  </div>
+  {% if session['role'] in ['student', 'teacher'] %}
+    <a href="{{ url_for('create') }}" class="btn btn-primary">+ New Reservation</a>
+  {% endif %}
+</div>
+
+{% if reservations %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          {% if session['role'] in ['admin', 'moderator'] %}<th>User</th>{% endif %}
+          <th>Room</th>
+          <th>Date</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Purpose</th>
+          <th>Status</th>
+          {% if session['role'] in ['admin', 'moderator'] %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for res in reservations %}
+          <tr>
+            <td>{{ res['id'] }}</td>
+            {% if session['role'] in ['admin', 'moderator'] %}
+              <td>{{ res['username'] }}</td>
+            {% endif %}
+            <td><strong>{{ res['room_name'] }}</strong></td>
+            <td>{{ res['reservation_date'] }}</td>
+            <td>{{ res['start_time'] }}</td>
+            <td>{{ res['end_time'] }}</td>
+            <td>{{ res['purpose'] or '—' }}</td>
+            <td>
+              <span class="status-badge {{ res['status'] }}">
+                {{ res['status'] | title }}
+              </span>
+            </td>
+
+            {% if session['role'] in ['admin', 'moderator'] %}
+              <td style="white-space:nowrap;">
+
+                {% if res['status'] == 'pending' %}
+                  
+                  <form method="POST" action="{{ url_for('approve_reservation', res_id=res['id']) }}" style="display:inline;">
+                    <button class="btn btn-success btn-sm"
+                            onclick="return confirmStatus('approve')">✔ Approve</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('reject_reservation', res_id=res['id']) }}" style="display:inline;">
+                    <button class="btn btn-danger btn-sm"
+                            onclick="return confirmStatus('reject')">✘ Reject</button>
+                  </form>
+                  <a href="{{ url_for('update', res_id=res['id']) }}" class="btn btn-warning btn-sm">Edit</a>
+                  <form method="POST" action="{{ url_for('delete', res_id=res['id']) }}" style="display:inline;">
+                    {% set msg = "Delete reservation #" ~ res['id'] ~ "?" %}
+                    <button class="btn btn-gray btn-sm"
+                            onclick="return confirmAction('{{ msg }}')">Del</button>
+                  </form>
+
+                {% elif res['status'] == 'approved' %}
+                  
+                  <span style="color:var(--muted); font-size:0.82rem; font-style:italic;">
+                    🔒 Locked
+                  </span>
+
+                {% elif res['status'] == 'rejected' %}
+                  
+                  <form method="POST" action="{{ url_for('delete', res_id=res['id']) }}" style="display:inline;">
+                    {% set msg = "Delete reservation #" ~ res['id'] ~ "?" %}
+                    <button class="btn btn-gray btn-sm"
+                            onclick="return confirmAction('{{ msg }}')">Del</button>
+                  </form>
+
+                {% else %}
+                  
+                  <span style="color:var(--muted); font-size:0.82rem;">—</span>
+                {% endif %}
+
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  
+  {% if session['role'] in ['admin', 'moderator'] %}
+    <div style="margin-top:1rem; font-size:0.82rem; color:var(--muted); display:flex; gap:1.5rem; flex-wrap:wrap;">
+      <span>✔ <strong>Pending</strong>: Can approve, reject, edit, or delete</span>
+      <span>🔒 <strong>Approved</strong>: Locked — no changes allowed</span>
+      <span>🗑 <strong>Rejected</strong>: Can delete only</span>
+      <span>— <strong>Completed</strong>: Read-only</span>
+    </div>
+  {% endif %}
+
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <h3>No reservations found</h3>
+    <p>
+      {% if session['role'] in ['student', 'teacher'] %}
+        Click <strong>+ New Reservation</strong> to create one.
+      {% else %}
+        No reservation requests have been submitted yet.
+      {% endif %}
+    </p>
+  </div>
+{% endif %}
+
+{% endblock %}

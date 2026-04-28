@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if page == 'create_reservation' %}New Reservation
+  {% elif page == 'edit_reservation' %}Edit Reservation #{{ reservation['id'] }}
+  {% elif page == 'create_room' %}Add Room
+  {% elif page == 'edit_room' %}Edit Room
+  {% elif page == 'create_moderator' %}Add Moderator
+  {% endif %} — Room Reservation System
+{% endblock %}
+
+{% block content %}
+
+{% if page == 'create_reservation' %}
+  <div class="page-header">
+    <div><h1>📝 New Reservation</h1><p>Fill in the details to reserve a room.</p></div>
+    <a href="{{ url_for('reservations') }}" class="btn btn-gray">← Back</a>
+  </div>
+  <div class="form-card">
+    <form method="POST" action="{{ url_for('create') }}">
+      <div class="form-group">
+        <label for="room_id">Select Room</label>
+        <select id="room_id" name="room_id" required>
+          <option value="" disabled selected>Choose an available room</option>
+          {% for room in rooms %}
+            <option value="{{ room['id'] }}">{{ room['room_name'] }} — {{ room['room_type'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="reservation_date">Date</label>
+        <input type="date" id="reservation_date" name="reservation_date" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start_time">Start Time</label>
+          <input type="time" id="start_time" name="start_time" required />
+        </div>
+        <div class="form-group">
+          <label for="end_time">End Time</label>
+          <input type="time" id="end_time" name="end_time" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="purpose">Purpose / Description</label>
+        <textarea id="purpose" name="purpose" rows="3" placeholder="e.g. Group study session, Science experiment, Rehearsal..."></textarea>
+      </div>
+      <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+        <a href="{{ url_for('reservations') }}" class="btn btn-gray">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+{% elif page == 'edit_reservation' %}
+  <div class="page-header">
+    <div><h1>✏️ Edit Reservation #{{ reservation['id'] }}</h1><p>Modify the reservation details.</p></div>
+    <a href="{{ url_for('reservations') }}" class="btn btn-gray">← Back</a>
+  </div>
+  <div class="form-card">
+    <form method="POST" action="{{ url_for('update', res_id=reservation['id']) }}">
+      <div class="form-group">
+        <label for="room_id">Room</label>
+        <select id="room_id" name="room_id" required>
+          {% for room in rooms %}
+            <option value="{{ room['id'] }}" {{ 'selected' if room['id'] == reservation['room_id'] else '' }}>
+              {{ room['room_name'] }} — {{ room['room_type'] }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="reservation_date">Date</label>
+        <input type="date" id="reservation_date" name="reservation_date" value="{{ reservation['reservation_date'] }}" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start_time">Start Time</label>
+          <input type="time" id="start_time" name="start_time" value="{{ reservation['start_time'] }}" required />
+        </div>
+        <div class="form-group">
+          <label for="end_time">End Time</label>
+          <input type="time" id="end_time" name="end_time" value="{{ reservation['end_time'] }}" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="purpose">Purpose</label>
+        <textarea id="purpose" name="purpose" rows="3">{{ reservation['purpose'] or '' }}</textarea>
+      </div>
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status" required>
+          <option value="pending"   {{ 'selected' if reservation['status'] == 'pending' }}>Pending</option>
+          <option value="approved"  {{ 'selected' if reservation['status'] == 'approved' }}>Approved</option>
+          <option value="rejected"  {{ 'selected' if reservation['status'] == 'rejected' }}>Rejected</option>
+          <option value="completed" {{ 'selected' if reservation['status'] == 'completed' }}>Completed</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('reservations') }}" class="btn btn-gray">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+{% elif page == 'create_room' %}
+  <div class="page-header">
+    <div><h1>➕ Add New Room</h1><p>Add a room to the reservation system.</p></div>
+    <a href="{{ url_for('rooms') }}" class="btn btn-gray">← Back to Rooms</a>
+  </div>
+  <div class="form-card">
+    <form method="POST" action="{{ url_for('create_room') }}">
+      <div class="form-group">
+        <label for="room_name">Room Name</label>
+        <input type="text" id="room_name" name="room_name" required placeholder="e.g. Room 101, Science Lab A" autofocus />
+      </div>
+      <div class="form-group">
+        <label for="room_type">Room Type</label>
+        <select id="room_type" name="room_type" required>
+          <option value="" disabled selected>Select type</option>
+          <option value="Classroom">Classroom</option>
+          <option value="Laboratory">Laboratory</option>
+          <option value="Library">Library</option>
+          <option value="Gymnasium">Gymnasium</option>
+          <option value="Auditorium">Auditorium</option>
+          <option value="Conference Room">Conference Room</option>
+          <option value="Computer Lab">Computer Lab</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">Create Room</button>
+        <a href="{{ url_for('rooms') }}" class="btn btn-gray">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+{% elif page == 'edit_room' %}
+  <div class="page-header">
+    <div><h1>✏️ Edit Room</h1><p>Update room information.</p></div>
+    <a href="{{ url_for('rooms') }}" class="btn btn-gray">← Back to Rooms</a>
+  </div>
+  <div class="form-card">
+    <form method="POST" action="{{ url_for('edit_room', room_id=room['id']) }}">
+      <div class="form-group">
+        <label for="room_name">Room Name</label>
+        <input type="text" id="room_name" name="room_name" value="{{ room['room_name'] }}" required />
+      </div>
+      <div class="form-group">
+        <label for="room_type">Room Type</label>
+        <select id="room_type" name="room_type" required>
+          {% for t in ['Classroom','Laboratory','Library','Gymnasium','Auditorium','Conference Room','Computer Lab','Other'] %}
+            <option value="{{ t }}" {{ 'selected' if room['room_type'] == t else '' }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="availability_status">Availability Status</label>
+        <select id="availability_status" name="availability_status" required>
+          <option value="Available"   {{ 'selected' if room['availability_status'] == 'Available' }}>Available</option>
+          <option value="Unavailable" {{ 'selected' if room['availability_status'] == 'Unavailable' }}>Unavailable</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('rooms') }}" class="btn btn-gray">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+{% elif page == 'create_moderator' %}
+  <div class="page-header">
+    <div><h1>🛡️ Create Moderator</h1><p>Moderators can approve/reject reservations.</p></div>
+    <a href="{{ url_for('view_moderators') }}" class="btn btn-gray">← View Moderators</a>
+  </div>
+  <div class="form-card">
+    <form method="POST" action="{{ url_for('create_moderator') }}">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required placeholder="Choose a unique username" autofocus />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Set a password for this moderator" />
+      </div>
+      <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">Create Moderator</button>
+        <a href="{{ url_for('view_moderators') }}" class="btn btn-gray">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+{% endif %}
+
+{% endblock %}
